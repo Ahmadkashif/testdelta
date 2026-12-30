@@ -1,0 +1,97 @@
+{
+ "note": "Labelled by Claude (an AI agent) from the output of bench/audit_sheet.py, before the tool's verdicts on these cases were printed. No second person checked them. checks: a = checks something the request asked for, u = unrelated or insists on a detail the request never gave, c = clashes with the request. statements: t = checked by some test, n = not checked, x = not really a request.",
+ "cases": {
+  "theskumar__python-dotenv-407": {
+   "checks": "a",
+   "statements": "tt"
+  },
+  "roaldnefs__salt-lint-6": {
+   "checks": "aa",
+   "statements": "tttx"
+  },
+  "oasis-open__cti-python-stix2-27": {
+   "checks": "auuu",
+   "statements": "tt"
+  },
+  "spulec__freezegun-353": {
+   "checks": "uaauu",
+   "statements": "ttxx"
+  },
+  "scrapy__protego-27": {
+   "checks": "cc",
+   "statements": "t"
+  },
+  "mit-ll-responsible-ai__hydra-zen-367": {
+   "checks": "a",
+   "statements": "tt"
+  },
+  "nipype__pydra-236": {
+   "checks": "aauu",
+   "statements": "ttt"
+  },
+  "spacetelescope__gwcs-475": {
+   "checks": "uuaaaa",
+   "statements": "nxt"
+  },
+  "planetlabs__planet-client-python-713": {
+   "checks": "uuuu",
+   "statements": "nn"
+  },
+  "scrapy__w3lib-112": {
+   "checks": "aaaa",
+   "statements": "t"
+  },
+  "mozilla__bleach-667": {
+   "checks": "a",
+   "statements": "tt"
+  },
+  "sensein__cmixf-4": {
+   "checks": "ua",
+   "statements": "tt"
+  },
+  "pydantic__pydantic-1125": {
+   "checks": "aau",
+   "statements": "txx"
+  },
+  "srsudar__eg-88": {
+   "checks": "aa",
+   "statements": "tx"
+  },
+  "twisted__treq-298": {
+   "checks": "uuccuu",
+   "statements": "tnn"
+  },
+  "planetlabs__planet-client-python-677": {
+   "checks": "uu",
+   "statements": "n"
+  },
+  "oasis-open__cti-pattern-validator-71": {
+   "checks": "uuuuu",
+   "statements": "t"
+  },
+  "oasis-open__cti-stix-elevator-195": {
+   "checks": "uuuaau",
+   "statements": "tnn"
+  },
+  "wesleybowman__UTide-96": {
+   "checks": "aaaaau",
+   "statements": "t"
+  },
+  "meerk40t__svgelements-216": {
+   "checks": "uaa",
+   "statements": "tt"
+  },
+  "iterative__dvc-7963": {
+   "checks": "uaa",
+   "statements": "t"
+  },
+  "iterative__dvc-9689": {
+   "checks": "aa",
+   "statements": "t"
+  },
+  "kinnala__scikit-fem-819": {
+   "checks": "u",
+   "statements": "n"
+  }
+ }
+}

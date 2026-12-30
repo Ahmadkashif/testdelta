@@ -1,0 +1,17 @@
+{
+ "issues": 178,
+ "own_checks": 590,
+ "other_checks": 5312,
+ "testdelta": {
+  "picks_right_issue_of_10": 0.843,
+  "auc": 0.91,
+  "own_linked": 0.831,
+  "other_linked": 0.161
+ },
+ "word_overlap": {
+  "picks_right_issue_of_10": 0.803,
+  "auc": 0.884,
+  "own_linked": 0.898,
+  "other_linked": 0.366
+ }
+}
