@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>testdelta: asked against tested</title>
+<style>
+:root {
+  --paper: #eef1ee; --sheet: #ffffff; --ink: #1c2421; --soft: #5a6661; --rule: #cbd3ce;
+  --asked: #1d7a5b; --unasked: #a45f00; --contradicts: #b3261e; --untested: #3b56a8; --unplaced: #6d7672;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
+  --sans: "Avenir Next", Avenir, "Segoe UI", "Noto Sans", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #151a18; --sheet: #1e2522; --ink: #e6ebe8; --soft: #9ba8a2; --rule: #37423d;
+    --asked: #5cc49d; --unasked: #e2a04a; --contradicts: #f28b82; --untested: #9bb0f2; --unplaced: #a0aaa5; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); }
+main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 64px; }
+h1 { font: 600 clamp(1.6rem, 4vw, 2.3rem)/1.15 var(--serif); margin: 0 0 6px; text-wrap: balance; }
+.lede { margin: 0 0 20px; max-width: 64ch; color: var(--soft); }
+nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+button { font: inherit; color: inherit; background: none; border: 1px solid var(--rule); border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--ink); }
+button:focus-visible, .card:focus-visible { outline: 3px solid var(--untested); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+nav button { font-size: .92rem; }
+.note { margin: 0 0 14px; max-width: 75ch; }
+.note a { color: var(--untested); }
+.tally { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--rule); background: var(--sheet); border-radius: 6px; margin-bottom: 26px; }
+.tally div { padding: 12px 14px; border-left: 1px solid var(--rule); }
+.tally div:first-child { border-left: 0; }
+.tally b { display: block; font: 600 1.9rem/1 var(--serif); font-variant-numeric: tabular-nums; color: var(--c); }
+.tally span { font-size: .88rem; }
+.tally .zero b { color: var(--soft); }
+.map { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 110px; }
+.map > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.map path { fill: none; stroke-width: 1.6; opacity: .45; stroke: var(--c); }
+.map path.dash { stroke-dasharray: 5 4; }
+.map.focus path { opacity: .07; }
+.map.focus path.on { opacity: 1; stroke-width: 2.8; }
+.map.focus .card:not(.on) { opacity: .4; }
+h2 { font: 600 1.05rem/1.3 var(--sans); margin: 0 0 10px; }
+h3 { font: 600 .95rem/1.3 var(--sans); margin: 22px 0 8px; color: var(--c); }
+h3:first-of-type { margin-top: 0; }
+h3 small { font-weight: 400; color: var(--soft); display: block; }
+.card { position: relative; background: var(--sheet); border: 1px solid var(--rule); border-radius: 5px; padding: 10px 12px; margin: 0 0 9px; cursor: pointer; transition: opacity .15s; }
+.quote { font: 1.02rem/1.45 var(--serif); margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.statement.untested { border: 1.5px dashed var(--untested); }
+.statement.context .quote, .statement.background .quote { color: var(--soft); }
+.statement.code .quote { font: .8rem/1.5 var(--mono); white-space: pre-wrap; }
+.meta { font-size: .8rem; color: var(--soft); margin: 4px 0 0; overflow-wrap: anywhere; }
+.flag { color: var(--untested); font-weight: 600; }
+pre { font: .8rem/1.5 var(--mono); margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.why { margin: 7px 0 0; font-size: .92rem; font-weight: 600; color: var(--c); overflow-wrap: anywhere; }
+.says { margin: 7px 0 0; font: .95rem/1.4 var(--serif); overflow-wrap: anywhere; }
+.says.code { font: .78rem/1.5 var(--mono); white-space: pre-wrap; }
+.says::before { content: "Request, line " attr(data-line) ": "; font: .8rem var(--sans); color: var(--soft); }
+.ask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; font-size: .88rem; }
+.ask button { padding: 4px 10px; font-size: .86rem; }
+.save { margin-top: 18px; }
+.foot { margin-top: 34px; padding-top: 14px; border-top: 1px solid var(--rule); color: var(--soft); font-size: .88rem; max-width: 78ch; }
+.none { color: var(--soft); }
+@media (max-width: 860px) {
+  .map { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .map > svg { display: none; }
+  .tally { grid-template-columns: 1fr 1fr; }
+  .tally div:nth-child(3) { border-left: 0; }
+  .tally div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  .checks { order: -1; }
+  main { padding: 20px 14px 48px; }
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>What was asked, against what the tests check</h1>
+  <p class="lede" id="lede"></p>
+  <nav id="tabs" aria-label="Cases"></nav>
+  <p class="note" id="note"></p>
+  <div class="tally" id="tally"></div>
+  <div class="map" id="map"></div>
+  <p class="foot" id="foot"></p>
+</main>
+<script>
+const DATA = /*DATA*/null;
+const GROUPS = {
+  contradicts: ["Contradicts the request", "The check and the request cannot both be right."],
+  unasked: ["Tested, never asked", "The test insists on something the request does not say. Did you mean it?"],
+  asked: ["Asked and tested", "Traced to words in the request. Read the quote and judge the match."],
+  unplaced: ["Could not place", "Too few words in common with the request to say anything."],
+};
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+const decisions = {};
+let current = 0;
+DATA.cases.forEach(c => c.checks.forEach(k => { if (k.confirmed !== null) decisions[k.key] = k.confirmed; }));
+const groupOf = k => k.group === "contradicts" ? k.group : decisions[k.key] === true ? "asked" : decisions[k.key] === false ? "unasked" : k.group;
+
+$("lede").textContent = DATA.demo
+  ? "Four real bug reports and feature requests, and the tests their projects wrote for them. Each check is shown with the words it traces back to. Select a card to follow its links."
+  : "Each check is shown with the words it traces back to. Select a card to follow its links.";
+$("foot").textContent = "Matching compares words, names and values by rule. No language model is involved, so it can miss a link that uses different words, "
+  + "and a shared word is not proof of a match. The quote is always shown so you can decide.";
+
+if (DATA.cases.length > 1) DATA.cases.forEach((c, i) => {
+  const b = el("button", "", c.name);
+  b.onclick = () => { current = i; draw(); };
+  $("tabs").append(b);
+});
+
+const isCode = s => s.kind === "example" || (s.kind === "background" && /[\n=(){}]/.test(s.quote));
+function statementCard(s) {
+  const card = el("article", `card statement ${s.state} ${s.kind}`);
+  card.dataset.id = s.id;
+  card.tabIndex = 0;
+  if (isCode(s)) card.classList.add("code");
+  card.append(el("p", "quote", s.quote));
+  const meta = el("p", "meta", `line ${s.line}`);
+  if (s.state === "untested") meta.append(" ", el("span", "flag", "asked, but no matching check found"));
+  if (s.state === "unclear") meta.append(" ", el("span", "", "no match found, but some checks could not be placed"));
+  card.append(meta);
+  return card;
+}
+
+function checkCard(k, byId) {
+  const group = groupOf(k), card = el("article", "card check");
+  card.dataset.id = k.id;
+  card.tabIndex = 0;
+  card.style.setProperty("--c", `var(--${group})`);
+  card.append(el("pre", "", k.source));
+  if (group !== "asked") k.reasons.forEach(r => { if (group !== "unplaced") card.append(el("p", "why", "It " + r + ".")); });
+  if (k.links.length) {
+    const s = byId[k.links[0].to], says = el("p", "says", s.quote.length > 220 ? s.quote.slice(0, 220) + " ..." : s.quote);
+    says.dataset.line = s.line;
+    if (isCode(s)) says.classList.add("code");
+    card.append(says);
+    if (k.links[0].shared.length) card.append(el("p", "meta", "Shared: " + k.links[0].shared.join(", ")));
+  }
+  k.notes.forEach(n => card.append(el("p", "meta", "Also " + n + ".")));
+  card.append(el("p", "meta", `${k.test}, ${k.file}:${k.line}`));
+  if (k.group === "unasked" || k.key in decisions) {
+    const row = el("div", "ask");
+    row.append(el("span", "", "Did you mean this?"));
+    [["Yes, I meant that", true], ["No", false]].forEach(([label, value]) => {
+      const b = el("button", "", label);
+      b.setAttribute("aria-pressed", decisions[k.key] === value);
+      b.onclick = e => { e.stopPropagation(); if (decisions[k.key] === value) delete decisions[k.key]; else decisions[k.key] = value; draw(); };
+      row.append(b);
+    });
+    card.append(row);
+  }
+  return card;
+}
+
+function draw() {
+  const c = DATA.cases[current], map = $("map"), byId = Object.fromEntries(c.statements.map(s => [s.id, s]));
+  [...$("tabs").children].forEach((b, i) => b.setAttribute("aria-pressed", i === current));
+  $("note").textContent = c.note ? c.note + " " : "";
+  if (c.url) { const a = el("a", "", "See the original on GitHub"); a.href = c.url; $("note").append(a); }
+  const count = g => c.checks.filter(k => groupOf(k) === g).length;
+  const missing = c.statements.filter(s => s.state === "untested" || s.state === "unclear").length;
+  $("tally").replaceChildren(...[["asked", count("asked"), "checks traced to the request"], ["untested", missing, "asks with no check found"],
+    ["unasked", count("unasked"), "checks never asked for"], ["contradicts", count("contradicts"), "checks that contradict"]].map(([g, n, label]) => {
+      const d = el("div", n ? "" : "zero"); d.style.setProperty("--c", `var(--${g})`); d.append(el("b", "", n), el("span", "", label)); return d; }));
+  const left = el("section", "request"), right = el("section", "checks");
+  left.append(el("h2", "", "The request"), ...c.statements.map(statementCard));
+  right.append(el("h2", "", "The tests"));
+  for (const [g, [title, help]] of Object.entries(GROUPS)) {
+    const rows = c.checks.filter(k => groupOf(k) === g);
+    if (!rows.length) continue;
+    const h = el("h3", "", `${title} (${rows.length})`);
+    h.style.setProperty("--c", `var(--${g})`);
+    h.append(el("small", "", help));
+    right.append(h, ...rows.map(k => checkCard(k, byId)));
+  }
+  c.empty.forEach(e => right.append(el("p", "none", `Runs but checks nothing: ${e.test}, ${e.file}:${e.line}`)));
+  if (c.skipped.length) right.append(el("p", "none", "Not read, because only Python tests are supported: " + c.skipped.join(", ")));
+  if (Object.keys(decisions).length) {
+    const b = el("button", "save", "Save my answers as decisions.json");
+    b.onclick = () => { const a = el("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(decisions, null, 1)], { type: "application/json" })); a.download = "decisions.json"; a.click(); };
+    right.append(b);
+  }
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("aria-hidden", "true");
+  map.className = "map";
+  map.replaceChildren(svg, left, right);
+  map.querySelectorAll(".card").forEach(card => {
+    const pick = () => focus(card.dataset.id);
+    card.onclick = pick;
+    card.onkeydown = e => { if (e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(); } };
+  });
+  lines();
+}
+
+function lines() {
+  const map = $("map"), svg = map.querySelector("svg"), box = map.getBoundingClientRect();
+  svg.replaceChildren();
+  const at = id => map.querySelector(`[data-id="${id}"]`).getBoundingClientRect();
+  DATA.cases[current].checks.forEach(k => k.links.forEach((l, i) => {
+    const a = at(l.to), b = at(k.id), x1 = a.right - box.left, x2 = b.left - box.left, y1 = a.top - box.top + Math.min(a.height / 2, 40), y2 = b.top - box.top + 22;
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path"), mid = (x1 + x2) / 2;
+    p.setAttribute("d", `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`);
+    p.style.setProperty("--c", `var(--${groupOf(k)})`);
+    if (i) p.classList.add("dash");
+    p.dataset.a = l.to; p.dataset.b = k.id;
+    svg.append(p);
+  }));
+}
+
+let focused = null;
+function focus(id) {
+  const map = $("map");
+  focused = focused === id && map.classList.contains("focus") ? null : id;
+  map.classList.toggle("focus", focused !== null);
+  map.querySelectorAll(".on").forEach(n => n.classList.remove("on"));
+  if (focused === null) return;
+  const on = new Set([id]);
+  map.querySelectorAll("path").forEach(p => { if (p.dataset.a === id || p.dataset.b === id) { p.classList.add("on"); on.add(p.dataset.a).add(p.dataset.b); } });
+  map.querySelectorAll(".card").forEach(n => n.classList.toggle("on", on.has(n.dataset.id)));
+}
+addEventListener("resize", lines);
+draw();
+</script>
+</body>
+</html>

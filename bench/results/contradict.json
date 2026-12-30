@@ -1,0 +1,33 @@
+{
+ "verified": {
+  "issues": 212,
+  "checks": 851,
+  "flagged": [],
+  "planted": 465,
+  "planted_where_request_states_a_result_for_that_function": 8,
+  "planted_caught": 0
+ },
+ "extra": {
+  "issues": 3376,
+  "checks": 16842,
+  "flagged": [
+   [
+    "scrapy__protego-27",
+    "with self.assertRaises(ValueError) as context:\n    Protego.parse(content=content)",
+    [
+     "expects ValueError, a refusal of what the request wants accepted"
+    ]
+   ],
+   [
+    "scrapy__protego-27",
+    "self.assertEqual(\"Protego.parse expects str, got bytes\", str(context.exception))",
+    [
+     "checks the message of that same error"
+    ]
+   ]
+  ],
+  "planted": 8881,
+  "planted_where_request_states_a_result_for_that_function": 12,
+  "planted_caught": 0
+ }
+}

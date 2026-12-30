@@ -1,0 +1,47 @@
+{
+ "cases": 23,
+ "checks": 75,
+ "labels": {
+  "a": 36,
+  "u": 35,
+  "c": 4
+ },
+ "called": {
+  "asked": {
+   "called": 55,
+   "a": 29,
+   "u": 24,
+   "c": 2
+  },
+  "unplaced": {
+   "called": 12,
+   "a": 7,
+   "u": 5,
+   "c": 0
+  },
+  "contradicts": {
+   "called": 2,
+   "a": 0,
+   "u": 0,
+   "c": 2
+  },
+  "unasked": {
+   "called": 6,
+   "a": 0,
+   "u": 6,
+   "c": 0
+  }
+ },
+ "word_overlap": {
+  "asked_called": 55,
+  "asked_right": 26
+ },
+ "asks": {
+  "statements": 47,
+  "not_really_requests": 7,
+  "labelled_untested": 9,
+  "called_untested": 13,
+  "untested_right": 2,
+  "called_unclear": 7
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "issues": 779,
+ "issues_without_readable_checks": 82,
+ "judged_too_specific": 522,
+ "auc": {
+  "testdelta": 0.693,
+  "test_length": 0.66,
+  "number_of_checks": 0.622,
+  "word_overlap": 0.542
+ },
+ "gain_over_test_length_95pct": [
+  -0.005,
+  0.076
+ ],
+ "one_person_against_two_others_auc": 0.753
+}
